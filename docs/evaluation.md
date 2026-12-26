@@ -10,7 +10,8 @@ From the project root, extract the archive once:
 python -m zipfile -e MontageBridge-weights.zip .
 ```
 
-This creates `weights/` with two checkpoints, two galleries and a
+Next, [convert the official TEST data](preparation.md#checkpoint-inference).
+The archive creates `weights/` with two checkpoints, two galleries and a
 `manifest.json` listing each file's size and SHA-256. Filenames refer
 to the **training source**: use the `eeg2` pair for Alljoined queries
 and the `alljoined` pair for THINGS-EEG2 queries.
@@ -66,9 +67,9 @@ spatial basis always uses 3201, independently of the BWC initialization.
 | 2026 | 2937 | 4737 | 3837 | 3301 | 3378 |
 | 2027 | 2938 | 4738 | 3838 | 3401 | 3478 |
 
-Use the matching externally fitted RPA model for each row. Specify the
+Use the [matching source RPA fit](preparation.md#training-from-scratch) for each row. Specify the
 integer `visual_seed` in both manifests; omitted values default to 2025.
-The CLI checks the declared seed, not the history of the external features.
+The CLI checks the declared seed, not the history of manually supplied features.
 For example, after preparing both visual banks from the 2026 source fit:
 
 ```bash

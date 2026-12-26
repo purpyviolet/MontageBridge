@@ -1,12 +1,12 @@
 # Reproducing the prepared-feature pipeline
 
-This package starts at **preprocessed EEG and source-adapted visual
-features**. It trains the EEG encoder (including per-record timing), builds
+Start with [data preparation and RPA training](preparation.md) to produce
+the **preprocessed EEG and source-adapted visual features** used below.
+The `train` command trains the EEG encoder (including per-record timing), builds
 four source prototype maps, trains a fresh nine-output BWC with the encoder
 frozen, and performs statistical STAGE retrieval. To skip training, use the
 [reference checkpoints and projected galleries](evaluation.md).
-The package does not download data, process raw recordings, train the
-external visual adapter or recreate the full supplemental study suite.
+Downloads are separate. The commands cover the main pooled protocol.
 See [sources and dependencies](third_party.md).
 
 ## Local check
@@ -47,7 +47,7 @@ labels/alljoined.json
 ```
 
 For reverse transfer use `data/alljoined_train`, `data/eeg2_test_from_alljoined`
-and `labels/eeg2.json`. Train the external visual branch separately for each
+and `labels/eeg2.json`. Train the RPA visual branch separately for each
 source. Reuse that source's frozen visual model for the gallery, not a
 model fitted on the target. The two directions do not share learned weights.
 
@@ -160,7 +160,7 @@ external or private checkpoints is required by the smoke test.
 
 | Part | Reference settings |
 |---|---|
-| External visual stage (not included) | H/14 layer-11 patch features, source-trained RPA visual and EEG adapters; 25 epochs, batch 512, patch chunks 32, AdamW 0.0005, betas 0.9/0.995, decay 0.05, cosine schedule, seed 2025 |
+| RPA visual teacher | H/14 layer-11 patch features, source-trained RPA visual and EEG adapters; 25 epochs, batch 512, patch chunks 32, AdamW 0.0005, betas 0.9/0.995, decay 0.05, cosine schedule, gradient norm cap 1, seed 2025 |
 | EEG encoder | Seed 2025, order/pair/augmentation generators 2936/4736/3836, AdamW 0.0003, betas 0.9/0.995, decay 0.01, batch 512, cosine schedule, 40 epochs, gradient norm cap 1 |
 | Source regression | Per-image mean of normalized source EEG views; centered ridge per view with penalty 0.01 times mean diagonal of visual covariance; descriptor standard deviation floor 0.05 |
 | BWC | Seed 3201, perturbation generator 3278, fixed basis seed 3201; 6 epochs, AdamW 0.0001, decay 0.01, gradient norm cap 1, final epoch only |

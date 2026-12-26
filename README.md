@@ -39,12 +39,19 @@ Extract the archive in the project root, then follow the
 target EEG for prediction and labels for scoring. No training or external
 visual features are needed for these two galleries.
 
-**Working with real data?** The [reproduction guide](docs/reproduction.md)
-describes the `train`, `predict` and `score` commands. Training starts
-from preprocessed EEG and source-adapted visual features. Use the same
-source-trained RPA visual model for both training images and the target
-gallery. The [datasets and external models](docs/third_party.md) are separate.
-Neither the code nor the checkpoint archive includes raw recordings or gallery images.
+## Data and training
+
+- **THINGS-EEG2:** [UBP's 250 Hz whitened EEG](https://huggingface.co/datasets/Haitao999/things-eeg/tree/main/Preprocessed_data_250Hz_whiten).
+- **Alljoined:** [official Alljoined-1.6M](https://huggingface.co/datasets/Alljoined/Alljoined-1.6M/tree/main).
+  Use the raw EDF files and each participant's `stim_order.parquet`.
+- **Training only:** [THINGS images](https://huggingface.co/datasets/Haitao999/things-eeg/tree/main/Image_set)
+  and [frozen CLIP ViT-H/14 weights](https://huggingface.co/laion/CLIP-ViT-H-14-laion2B-s32B-b79K/blob/main/model.safetensors).
+
+Follow [data preparation and training](docs/preparation.md) to convert EEG
+for the released checkpoints or train a new source model. The repository
+includes [RPA training and feature export](montagebridge/rpa.py). No external
+RPA code, RPA checkpoint or precomputed visual bank is required.
+For prepared inputs, see the [training and evaluation commands](docs/reproduction.md).
 
 ### Use the corrector on its own
 
