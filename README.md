@@ -33,16 +33,18 @@ The demo uses synthetic signals, runs one source-side correction update and
 checks a 16-by-16 retrieval problem. It requires no GPU or data download.
 Run `python -m unittest discover -s tests -v` for the [pipeline tests](tests/test_pipeline.py).
 
-**Already have a checkpoint?** Use the [inference and evaluation examples](docs/evaluation.md)
-to run the matching gallery without retraining, select one of the three
-source seed pairs, or score batches with repeated images.
+**Reproduce the main results.** [Download both checkpoints and their galleries (96.5 MB)](https://github.com/purpyviolet/MontageBridge/releases/download/weights-v1/MontageBridge-weights.zip).
+Extract the archive in the project root, then follow the
+[inference and scoring examples](docs/evaluation.md). You need prepared
+target EEG for prediction and labels for scoring. No training or external
+visual features are needed for these two galleries.
 
 **Working with real data?** The [reproduction guide](docs/reproduction.md)
 describes the `train`, `predict` and `score` commands. Training starts
 from preprocessed EEG and source-adapted visual features. Use the same
 source-trained RPA visual model for both training images and the target
-gallery. The [datasets and external models](docs/third_party.md) are separate;
-this package ships no raw recordings, gallery images or trained checkpoints.
+gallery. The [datasets and external models](docs/third_party.md) are separate.
+Neither the code nor the checkpoint archive includes raw recordings or gallery images.
 
 ### Use the corrector on its own
 

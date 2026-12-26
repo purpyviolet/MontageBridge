@@ -2,9 +2,11 @@
 
 This package contains the MontageBridge EEG pipeline. It does not include
 third-party source trees, original dataset files, images, patch banks,
-pretrained weights, or the upstream visual-adapter implementation. Obtain
-and use those inputs under their own terms. No license for the project
-or for any external material is selected by this note.
+third-party weights, or the upstream visual-adapter implementation.
+Obtain and use external materials under their own terms. The separate
+[checkpoint release](evaluation.md) contains our trained EEG models and
+the 200 projected prototypes for each transfer direction. No license for
+the project or for any external material is selected by this note.
 
 ## Scientific provenance
 

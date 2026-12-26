@@ -3,9 +3,11 @@
 This package starts at **preprocessed EEG and source-adapted visual
 features**. It trains the EEG encoder (including per-record timing), builds
 four source prototype maps, trains a fresh nine-output BWC with the encoder
-frozen, and performs statistical STAGE retrieval. It does not download data,
-process raw recordings, train the external visual adapter, ship weights,
-or recreate the supplemental study suite. See [sources and dependencies](third_party.md).
+frozen, and performs statistical STAGE retrieval. To skip training, use the
+[reference checkpoints and projected galleries](evaluation.md).
+The package does not download data, process raw recordings, train the
+external visual adapter or recreate the full supplemental study suite.
+See [sources and dependencies](third_party.md).
 
 ## Local check
 
@@ -184,6 +186,11 @@ trajectories across devices and numerical libraries.
 
 ## Validation scope
 
+With the two reference checkpoints, `predict` and `score` reproduced the
+archived scores and full candidate rankings for all 6,000 pooled queries
+from 30 participants. This checks inference from the fitted models;
+the training runs were not repeated for the release.
+
 The local CPU smoke check and unit tests passed with Python 3.11,
 PyTorch 2.1.0 (CPU), NumPy 1.26.4, SciPy 1.15.2 and threadpoolctl 3.1.0.
 The unit tests cover channel selection, split checks, disjoint episodes,
@@ -207,6 +214,4 @@ Pass each pair to `montagebridge.stage.stage`. The reference normalizes
 the inputs again in float32 and runs alignment and readout without
 gradient steps. The final fixture compares all 40,000 scores, including
 the solver's numerical restarts. These are checks on fixed synthetic
-examples, not an exhaustive equivalence guarantee. No real EEG, upstream
-visual training, CUDA training, or full-dataset rerun was used for this
-release check.
+examples, separate from the checkpoint evaluation above.

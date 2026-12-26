@@ -2,11 +2,25 @@
 
 ## Inference with a checkpoint and a projected gallery
 
+[Download MontageBridge-weights.zip](https://github.com/purpyviolet/MontageBridge/releases/download/weights-v1/MontageBridge-weights.zip)
+from the [reference release](https://github.com/purpyviolet/MontageBridge/releases/tag/weights-v1).
+From the project root, extract the archive once:
+
+```bash
+python -m zipfile -e MontageBridge-weights.zip .
+```
+
+This creates `weights/` with two checkpoints, two galleries and a
+`manifest.json` listing each file's size and SHA-256. Filenames refer
+to the **training source**: use the `eeg2` pair for Alljoined queries
+and the `alljoined` pair for THINGS-EEG2 queries.
+
 Each direction uses a separate source fit. Keep the checkpoint and its
 200 source-projected EEG prototypes together. The `--gallery` option
 replaces `visual.npy`; it does not project the prototypes a second time.
 The other inputs follow the [prepared test format](reproduction.md#data-boundary).
-The examples below assume you have the model and gallery files separately.
+Set `image_ids` in the TEST manifest to the gallery's `gallery_ids` in order.
+Only the scoring command needs the separate label file.
 
 ```bash
 python -m montagebridge predict --model weights/eeg2_2025_3201.npz --gallery weights/eeg2_gallery.npz --data data/alljoined_test_from_eeg2 --front bwc --output runs/aj_bwc.npz

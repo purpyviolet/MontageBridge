@@ -4,6 +4,8 @@ __pycache__/
 data/
 labels/
 runs/
+weights/
+MontageBridge-weights.zip
 *.pt
 *.pth
 *.npy
