@@ -33,6 +33,10 @@ The demo uses synthetic signals, runs one source-side correction update and
 checks a 16-by-16 retrieval problem. It requires no GPU or data download.
 Run `python -m unittest discover -s tests -v` for the [pipeline tests](tests/test_pipeline.py).
 
+**Already have a checkpoint?** Use the [inference and evaluation examples](docs/evaluation.md)
+to run the matching gallery without retraining, select one of the three
+source seed pairs, or score batches with repeated images.
+
 **Working with real data?** The [reproduction guide](docs/reproduction.md)
 describes the `train`, `predict` and `score` commands. Training starts
 from preprocessed EEG and source-adapted visual features. Use the same

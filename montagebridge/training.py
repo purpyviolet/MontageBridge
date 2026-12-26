@@ -114,13 +114,13 @@ def update(model, optimizer, loss):
     optimizer.step()
 
 
-def fit_encoder(people, visual, device):
-    torch.manual_seed(2025)
+def fit_encoder(people, visual, device, *, seed=2025):
+    torch.manual_seed(seed)
     encoder = FusedEncoder().to(device)
     bank = torch.as_tensor(visual, device=device)
     optimizer = torch.optim.AdamW(encoder.parameters(), lr=3e-4, betas=(.9, .995), weight_decay=.01)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, 40)
-    order, pairs, aug = [torch.Generator().manual_seed(s) for s in (2936, 4736, 3836)]
+    order, pairs, aug = [torch.Generator().manual_seed(seed+k) for k in (911, 2711, 1811)]
     for epoch in range(40):
         for i in torch.randperm(len(people), generator=order).tolist():
             others = [p for j, p in enumerate(people) if j != i]
@@ -170,12 +170,12 @@ def source_statistics(encoder, phase, people, visual, device):
     return Prototypes.fit(visual, views / len(people)), mean, scale
 
 
-def fit_bwc(encoder, phase, people, visual, device):
+def fit_bwc(encoder, phase, people, visual, device, *, seed=3201):
     encoder.eval().requires_grad_(False)
     proto, mean, scale = source_statistics(encoder, phase, people, visual, device)
     bank = torch.as_tensor(proto.project(visual), device=device, dtype=torch.float32)
     bank = F.normalize(bank.transpose(0, 1), dim=-1).contiguous()
-    torch.manual_seed(3201)
+    torch.manual_seed(seed)
     # Match the original initializer stream: the frozen encoder was rebuilt
     # immediately before constructing the independently trained nine-output head.
     FusedEncoder()
@@ -183,9 +183,9 @@ def fit_bwc(encoder, phase, people, visual, device):
     bwc.mean.copy_(torch.from_numpy(mean))
     bwc.scale.copy_(torch.from_numpy(scale))
     optimizer = torch.optim.AdamW(bwc.parameters(), lr=1e-4, weight_decay=.01)
-    generator = torch.Generator(device=device).manual_seed(3278)
+    generator = torch.Generator(device=device).manual_seed(seed + 77)
     for epoch in range(6):
-        rng = np.random.default_rng(3201 + epoch)
+        rng = np.random.default_rng(seed + epoch)
         for i in rng.permutation(len(people)):
             order = torch.from_numpy(rng.permutation(len(visual)).astype(np.int64))
             for start in range(0, len(order), 200):

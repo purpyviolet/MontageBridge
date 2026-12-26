@@ -50,7 +50,7 @@ def retrieve(encoder, phase, bwc, eeg, gallery):
         raise ValueError("Expected one 1024-D gallery row per query")
     x = encoder.canonicalize(eeg)
     corrected, code = bwc(x) if bwc is not None else (x, x.new_zeros(9))
-    q = encoder(corrected, phase)[:, 0]
+    q = encoder(corrected, phase, fused_only=True)
     return stage(q.cpu(), gallery), code.cpu().numpy()
 
 

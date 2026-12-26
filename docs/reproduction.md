@@ -111,6 +111,10 @@ The pooled scorer requires every row to be a permutation of `0..199`.
 
 ## Run the two directions
 
+For inference from a checkpoint with its projected gallery, the three
+training configurations and repeated-query scoring, see the
+[evaluation examples](evaluation.md).
+
 Train both source fits before opening target data. Only use `--device cuda`
 with an appropriate local PyTorch installation and an authorized device.
 CPU is the default. The fixed full-cohort schedule is expensive. `train`
@@ -142,7 +146,7 @@ python -m montagebridge score --predictions runs/e2_none.npz --labels labels/eeg
 ```
 
 Each prediction NPZ contains `scores` (people by 200 by 200, log transport
-mass), `codes` (people by 9, zeros when bypassed), `front`, `target` and
+mass), `codes` (people by 9, zeros when bypassed), `source_seed`, `front`, `target` and
 `gallery_ids`. Sort scores descending with stable ties in gallery order.
 The scoring command prints JSON with per-person and macro-average Top-1
 and Top-5 in percent. Model NPZs store named encoder and BWC tensors,
@@ -180,7 +184,7 @@ trajectories across devices and numerical libraries.
 
 ## Validation scope
 
-The local CPU smoke check and eight unit tests passed with Python 3.11,
+The local CPU smoke check and unit tests passed with Python 3.11,
 PyTorch 2.1.0 (CPU), NumPy 1.26.4, SciPy 1.15.2 and threadpoolctl 3.1.0.
 The unit tests cover channel selection, split checks, disjoint episodes,
 identity and gradients, source statistics, checkpoint round-trip, transport,

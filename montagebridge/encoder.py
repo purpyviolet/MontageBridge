@@ -7,7 +7,7 @@ from .bwc import interpolate, normalize
 
 
 class FusedEncoder(nn.Module):
-    def __init__(self):
+    def __init__(self, *, deployment=False):
         super().__init__()
         self.spatial = nn.Conv1d(17, 32, 1)
         self.temporal = nn.ModuleList(
@@ -24,7 +24,8 @@ class FusedEncoder(nn.Module):
         for layer in (self.project, self.residual[-1]):
             nn.init.normal_(layer.weight, std=.002)
             nn.init.zeros_(layer.bias)
-        self.auxiliary_heads = nn.ModuleList(nn.Linear(256, 1024) for _ in range(3))
+        if not deployment:
+            self.auxiliary_heads = nn.ModuleList(nn.Linear(256, 1024) for _ in range(3))
         self.timing = nn.Sequential(nn.Linear(16, 32), nn.GELU(), nn.Linear(32, 2))
         nn.init.zeros_(self.timing[-1].weight)
         nn.init.zeros_(self.timing[-1].bias)
@@ -69,7 +70,12 @@ class FusedEncoder(nn.Module):
     def heads(self, parts):
         return [head(parts[:, i]) for i, head in enumerate(self.auxiliary_heads)]
 
-    def forward(self, canonical_eeg, phase):
+    def forward(self, canonical_eeg, phase, *, fused_only=False):
         """No second A0 or waveform normalization after correction."""
         parts = self.parts(self.stem(canonical_eeg), phase)
-        return F.normalize(torch.stack([self.fuse(parts), *self.heads(parts)], dim=1), dim=-1)
+        fused = self.fuse(parts)
+        if fused_only:
+            return F.normalize(fused, dim=-1)
+        if not hasattr(self, "auxiliary_heads"):
+            raise ValueError("A deployment encoder only supports fused_only=True")
+        return F.normalize(torch.stack([fused, *self.heads(parts)], dim=1), dim=-1)
