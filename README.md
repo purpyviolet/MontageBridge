@@ -119,9 +119,8 @@ run, included in those three seeds.
 **Protocol.** Each target query averages one image's trials across sessions.
 The corrector and matcher use the full unlabeled query batch, so inference
 is transductive. Target training data and query-to-image labels are not
-inputs to adaptation. Development involved repeated inspection of the
-official test cohorts; the seed comparison measures training variability
-on those same cohorts.
+inputs to adaptation. The seed comparison measures training variability
+on the same official test cohorts.
 
 ## Redraw the figures
 
