@@ -64,30 +64,6 @@ def marker(c, point, color):
     c.dot(*point, 5, color)
 
 
-def response(data, index):
-    c = Canvas("Mean EEG response at Oz", ("Before BWC", "After BWC"))
-    time = 1000 / data["sample_rate_hz"]
-    for side, group in enumerate(data["groups"]):
-        left, right = c.panel(side, group)
-        x = lambda t: left + (right-left)*t/700
-        y = lambda u: 259 - (78 if side == 0 else 29)*u
-        c.text(left-44, 146, "Model units", 16, MUTED)
-        c.text(right, 146, f"{index*time:.0f} ms", 17, INK, True, "rm")
-        for tick in ((-1, 0, 1) if side == 0 else (-3, 0, 3)):
-            c.text(left-12, y(tick), tick, 16, MUTED, anchor="rm")
-            c.line([(left, y(tick)), (right, y(tick))], GRID if tick else "#b3c5d5")
-        for t in range(0, 701, 100):
-            c.text(x(t), 379, t, 16, MUTED, anchor="mm")
-        c.text((left+right)/2, 411, "Time after stimulus onset (ms)", 16, MUTED, anchor="mm")
-        c.line([(x(index*time), 161), (x(index*time), 362)], MUTED, 1.5)
-        for signals, color in zip(group["posterior_mean"], (BLUE, CORAL)):
-            values = signals[data["axes"].index("Oz")]
-            points = [(x(i*time), y(a)) for i, a in enumerate(values)]
-            c.line(points, color, 3)
-            marker(c, points[index], color)
-    return c.finish()
-
-
 def retrieval(data, k):
     c = Canvas("Top-k retrieval accuracy", ("STAGE", "MontageBridge + STAGE"))
     for side, group in enumerate(data["groups"]):
@@ -129,8 +105,6 @@ def save(name, frames, delays):
 if __name__ == "__main__":
     data = json.loads((HERE / "cohorts.json").read_text(encoding="utf-8"))
     posterior.render(data)
-    indices = list(range(0, 175, 2))
-    save("waveforms.gif", (response(data, i) for i in indices), [80]*87+[850])
     ranks = range(1, 21)
     save("retrieval.gif", (retrieval(data, k) for k in ranks),
          [1500 if k in (1, 5) else 950 if k == 20 else 230 for k in ranks])

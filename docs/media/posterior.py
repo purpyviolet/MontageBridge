@@ -14,11 +14,10 @@ COLORS = np.array([list(bytes.fromhex(c)) for c in (
     "11295c", "2258a1", "569ad2", "b0d9ee", "fafafa",
     "ffdfb5", "f58b5a", "cd383c", "73142c")])
 
-W, H = 1180, 782
+W, H = 1180, 530
 MW, MH = 334, 137
 MAP_STARTS = (40, 423, 806)
-BASELINES = (354, 666)
-XS = np.linspace(86, 1130, 175)
+MAP_TOPS = (177, 354)
 LEVELS = 128
 LIMIT = np.arcsinh(4.5/.10)
 
@@ -63,42 +62,24 @@ def setup(groups, loc):
                            (BLUE, GREEN, INK)):
         text(x+MW/2, 116, label, 23, c, True)
     signals = []
-    for i, z in enumerate(groups):
-        baseline = BASELINES[i]
-        if i:
-            d.line((33, 434, 1147, 434), GRID, 2)
-        text(35, baseline-198, f"{z['source']}  \u2192  {z['target']}", 23, INK, True, "lm")
-        text(1145, baseline-198, f"{z['participants']} participants", 19, SLATE, False, "rm")
+    for top, z in zip(MAP_TOPS, groups, strict=True):
+        text(35, top-21, f"{z['source']}  \u2192  {z['target']}", 23, INK, True, "lm")
+        text(1145, top-21, f"{z['participants']} participants", 19, SLATE, False, "rm")
         avg = np.asarray(z["posterior_mean"])
         signals.append(np.stack([avg[0], avg[1], avg[0]-avg[1]]))
-        text(30, baseline, "Oz", 21, INK, True)
-        for tick in (-3, 0, 3):
-            text(74, baseline-12*tick, str(tick).replace("-", "\u2212"), 15, SLATE, False, "rm")
-        d.line((86, baseline, 1130, baseline), GRID, 1)
-        for ms in range(0, 700, 100):
-            x = int(XS[ms//4])
-            d.line((x, baseline-43, x, baseline+43), GRID)
-            text(x, baseline+57, str(ms), 16, SLATE)
-        text(1130, baseline+57, "696 ms", 16, SLATE)
-        layer = Image.new("RGBA", (W*3, 96*3))
-        for k, color in enumerate([BLUE, GREEN]):
-            ImageDraw.Draw(layer).line(list(zip(3*XS, 144-avg[k,15]*36)), fill=color,
-                                       width=8, joint="curve")
-        layer = layer.resize((W, 96), Image.Resampling.LANCZOS)
-        canvas.paste(layer, (0, baseline-48), layer)
-    d.line((33, 743, 1147, 743), GRID)
-    text(33, 762, "Cohort means   /   200 stimuli per participant", 18, SLATE, False, "lm")
-    text(815, 762, "Normalized units   (asinh)", 17, SLATE, False, "rm")
+        d.line((33, top+MH-7, 1147, top+MH-7), GRID, 1)
+    text(33, 505, "Cohort means   /   200 stimuli per participant", 18, SLATE, False, "lm")
+    text(815, 505, "Normalized units   (asinh)", 17, SLATE, False, "rm")
     for x, label in [(842, "\u22124.5"), (992, "0"), (1140, "+4.5")]:
-        text(x, 762, label, 17, INK)
+        text(x, 505, label, 17, INK)
     for x, rgb in enumerate(colormap(253), 866):
         if abs(x-992)>10:
-            d.line((x, 756, x, 768), tuple(rgb))
+            d.line((x, 499, x, 511), tuple(rgb))
     return canvas, np.stack(signals)
 
 
 def render(data):
-    assert data["sample_rate_hz"] == 250 and data["axes"][15] == "Oz"
+    assert data["sample_rate_hz"] == 250 and len(data["axes"]) == 17
     assert data["order"] == ["without_bwc", "with_bwc"]
     loc = np.asarray(data["xy"])
     background, signals = setup(data["groups"], loc)
@@ -120,9 +101,8 @@ def render(data):
     pen = ImageDraw.Draw(stroke)
     boundary = [xy[j] for j in ConvexHull(loc).vertices]
     pen.line(boundary+boundary[:1], INK, 1)
-    for j,(x,y) in enumerate(xy):
-        r = 5 if j==15 else 3
-        pen.ellipse((x-r, y-r, x+r, y+r), fill=INK, outline="white", width=2 if j==15 else 1)
+    for x,y in xy:
+        pen.ellipse((x-3, y-3, x+3, y+3), fill=INK, outline="white", width=1)
     overlay = stroke.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE)
     frames = []
     for t in range(175):
@@ -131,18 +111,13 @@ def render(data):
         frame = base.copy()
         art = ImageDraw.Draw(frame)
         art.text((1142, 32), f"{t*4} ms", font=face(35, True), anchor="rm", fill=INK)
-        for i, baseline in enumerate(BASELINES):
+        for i, top in enumerate(MAP_TOPS):
             for x, field in zip(MAP_STARTS, maps[i]):
-                pos = (x, baseline-177)
+                pos = (x, top)
                 layer = Image.fromarray(field).convert("P")
                 layer.putpalette(palette.getpalette())
                 frame.paste(layer, pos, mask)
                 frame.paste(overlay, pos, stroke.getchannel("A"))
-            x = round(XS[t])
-            art.line((x, baseline-44, x, baseline+44), INK, 2)
-            for j, color in enumerate([BLUE, GREEN]):
-                y = round(baseline-signals[i,j,15,t]*12)
-                art.ellipse((x-6,y-6,x+6,y+6), fill=color, outline="white", width=2)
         frames.append(frame)
     path = OUT/"posterior_time.gif"
     frames[0].save(path, save_all=True, append_images=frames[1:], loop=0, duration=60,

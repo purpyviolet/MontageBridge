@@ -2,23 +2,15 @@
 
 **Test-Time Neural Response Harmonization for Cross-Dataset EEG-to-Image Retrieval**
 
-An EEG decoder trained on one recording system can miss a response peak when
-it lands in a different time window on another system. MontageBridge adjusts
-the waveform **before** the encoder pools it. One participant's unlabeled
-batch supplies nine coefficients, shared across records. Each record keeps
-its own waveform, and all neural weights stay frozen at test time.
+The same image can evoke EEG responses that differ in timing and spatial
+pattern across participants and recording systems. MontageBridge estimates
+one correction from a participant's unlabeled EEG batch and applies it to
+each waveform **before encoding**. Five coefficients adjust sampling times
+and four mix channels. All neural weights stay frozen at test time.
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Results](#results) · [Reproduction guide](docs/reproduction.md) · [Redraw the figures](#redraw-the-figures)
+[Quick start](#quick-start) · [How it works](#how-it-works) · [EEG maps](#posterior-eeg-maps) · [Results](#results) · [Reproduction guide](docs/reproduction.md) · [Redraw the figures](#redraw-the-figures)
 
-![Posterior EEG responses before and after BWC, their difference, and synchronized Oz traces for both transfer directions.](docs/media/posterior_time.gif)
-
-**Reading the animation.** From left to right, the maps show the input to the
-batch-conditioned waveform corrector (BWC) after per-record alignment, its
-output, and their difference (input minus output). Colors show normalized
-model values on the same scale across all 17 posterior channels. The cursor
-follows the response at Oz from 0 to 696 ms: blue before correction and
-green after. Each row averages 200 queries per participant, then averages
-participants. [View Oz alone with separate vertical scales.](docs/media/waveforms.gif)
+![Cross-dataset retrieval between THINGS-EEG2 and Alljoined. In the illustrated example, waveform correction before encoding moves the viewed image from second to first place.](docs/media/teaser.png)
 
 ## Quick start
 
@@ -87,10 +79,13 @@ batch contains records from **one** participant.
 
 ## How it works
 
+![MontageBridge architecture: source training of the retriever and batch-conditioned waveform corrector (BWC), followed by frozen target inference with statistical STAGE.](docs/media/architecture.png)
+
 1. **Align each record.** A [source-trained transform](montagebridge/encoder.py) adjusts timing per
    record and normalizes the waveform. This is the common input to both
    conditions in the comparison below.
-2. **Pool descriptors, not waveforms.** BWC averages 271 signal statistics
+2. **Pool descriptors, not waveforms.** The batch-conditioned waveform
+   corrector (BWC) averages 271 signal statistics
    per participant. A small network maps their source-standardized mean to
    five timing coefficients and four channel-mixing coefficients.
 3. **Correct each waveform separately.** A shift, a dilation and three
@@ -105,6 +100,16 @@ share a simulated distortion. One set supplies the correction; retrieval
 on the other supplies the learning signal. A correction that depends on
 the particular images in the first set is less useful on the second.
 The simulator has 41 parameters; the deployed corrector predicts only nine.
+
+### Posterior EEG maps
+
+![Posterior EEG maps in both transfer directions, showing the aligned input, BWC output and their difference from 0 to 696 ms.](docs/media/posterior_time.gif)
+
+Each row follows one transfer direction. The three maps show the input
+after per-record alignment, the corrected response, and **input minus
+corrected** at the same model time. All maps share a color scale across
+the 17 posterior channels. We average 200 queries per participant, then
+average participants equally.
 
 ## Results
 
@@ -146,5 +151,5 @@ python -m pip install "Pillow>=10.1"
 python docs/media/render.py
 ```
 
-This redraws all three animations from aggregate data without downloading EEG,
-gallery images or model weights.
+This redraws the EEG maps and the retrieval animation from aggregate data
+without downloading EEG, gallery images or model weights.
