@@ -58,15 +58,17 @@ def setup(groups, loc):
     text(760, 33, "Posterior coverage", 19, INK, True, "lm")
     text(760, 60, "17 electrodes", 18, SLATE, False, "lm")
     d.line((33, 93, 1147, 93), INK, 2)
-    for x, label, c in zip(MAP_STARTS, ("Input", "After BWC", "Input minus corrected"),
+    for x, label, c in zip(MAP_STARTS, ("Target input", "Target after BWC", "Source reference"),
                            (BLUE, GREEN, INK)):
         text(x+MW/2, 116, label, 23, c, True)
     signals = []
     for top, z in zip(MAP_TOPS, groups, strict=True):
         text(35, top-21, f"{z['source']}  \u2192  {z['target']}", 23, INK, True, "lm")
-        text(1145, top-21, f"{z['participants']} participants", 19, SLATE, False, "rm")
-        avg = np.asarray(z["posterior_mean"])
-        signals.append(np.stack([avg[0], avg[1], avg[0]-avg[1]]))
+        counts = (f"{z['participants']} target participants   /   "
+                  f"{z['source_participants']} source participants")
+        text(1145, top-21, counts, 19, SLATE, False, "rm")
+        before, after = z["posterior_mean"]
+        signals.append(np.stack([before, after, z["source_reference"]]))
         d.line((33, top+MH-7, 1147, top+MH-7), GRID, 1)
     text(33, 505, "Cohort means   /   200 stimuli per participant", 18, SLATE, False, "lm")
     text(815, 505, "Normalized units   (asinh)", 17, SLATE, False, "rm")
@@ -119,7 +121,7 @@ def render(data):
                 frame.paste(layer, pos, mask)
                 frame.paste(overlay, pos, stroke.getchannel("A"))
         frames.append(frame)
-    path = OUT/"posterior_time.gif"
+    path = OUT/"posterior_reference.gif"
     frames[0].save(path, save_all=True, append_images=frames[1:], loop=0, duration=60,
                    disposal=1, optimize=False, palette=palette.getpalette())
     with Image.open(path) as check:

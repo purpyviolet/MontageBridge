@@ -105,13 +105,14 @@ The simulator has 41 parameters; the deployed corrector predicts only nine.
 
 ### Posterior EEG maps
 
-![Posterior EEG maps in both transfer directions, showing the aligned input, BWC output and their difference from 0 to 696 ms.](docs/media/posterior_time.gif)
+![Posterior EEG maps from 0 to 696 ms: target input, target after BWC, and the measured source cohort response to the same images.](docs/media/posterior_reference.gif)
 
-Each row follows one transfer direction. The three maps show the input
-after per-record alignment, the corrected response, and **input minus
-corrected** at the same model time. All maps share a color scale across
-the 17 posterior channels. We average 200 queries per participant, then
-average participants equally.
+Each row shows one transfer direction. The first two columns show the
+target cohort's EEG after per-record alignment and after BWC. The **source
+reference** shows EEG recorded from a different group of participants
+viewing the same 200 images. It is shown for comparison only and does not
+enter adaptation. All maps use the same time grid and color scale. We
+average the 200 responses per participant, then weight participants equally.
 
 ## Results
 
@@ -141,8 +142,9 @@ on the same official test cohorts.
 ## Redraw the figures
 
 The [cohort summaries](docs/media/cohorts.json) contain the 17 channel
-positions, mean waveforms and cumulative hit counts at ranks 1–20 for
-each direction. Arrays list the condition without BWC first. For each
+positions, target and source mean waveforms, and cumulative hit counts
+at ranks 1–20 for each direction. Target arrays list the condition
+without BWC first. For each
 rank, divide hits by the number of participants times 200 to recover
 the hit rate. The [map renderer](docs/media/posterior.py) interpolates
 only inside the sampled region and uses a shared inverse hyperbolic
