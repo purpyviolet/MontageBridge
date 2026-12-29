@@ -2,6 +2,8 @@
 
 **Test-Time Neural Response Harmonization for Cross-Dataset EEG-to-Image Retrieval**
 
+[Paper (PDF)](https://arxiv.org/pdf/2612.45107) · [arXiv:2612.45107](https://arxiv.org/abs/2612.45107)
+
 The same image can evoke EEG responses that differ in timing and spatial
 pattern across participants and recording systems. MontageBridge estimates
 one correction from a participant's unlabeled EEG batch and applies it to
